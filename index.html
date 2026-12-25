@@ -126,7 +126,6 @@ html,body{
     <iframe id="frame-food"   data-src="https://newyorksewerrat.github.io/Food-List/"    title="Food & Places"></iframe>
     <iframe id="frame-vault"  data-src="https://newyorksewerrat.github.io/Entertainment/" title="The Vault"></iframe>
     <iframe id="frame-health" data-src="https://newyorksewerrat.github.io/Health/"  title="Gym & Diet"></iframe>
-    <iframe id="frame-budget" data-src="https://newyorksewerrat.github.io/Budget/"  title="Budget"></iframe>
   </div>
 
   <div id="tabbar">
@@ -142,16 +141,13 @@ html,body{
     <button class="tab-item" data-tab="health" onclick="switchApp('health')">
       <span class="ti-icon">🏋️</span><span class="ti-label">Health</span>
     </button>
-    <button class="tab-item" data-tab="budget" onclick="switchApp('budget')">
-      <span class="ti-icon">💰</span><span class="ti-label">Budget</span>
-    </button>
   </div>
 </div>
 
 <script>
 // Lazy-load each iframe only the first time its tab is opened,
 // so we're not opening 5 Supabase connections at once on launch.
-var loaded = { hub: true, food: false, vault: false, health: false, budget: false };
+var loaded = { hub: true, food: false, vault: false, health: false };
 
 function switchApp(name){
   // update tab styling
