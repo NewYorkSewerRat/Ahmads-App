@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="AP Hub"/>
 <link rel="apple-touch-icon" href="icon-192.png"/>
 
-<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Rajdhani:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Rajdhani:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@600&display=swap" rel="stylesheet"/>
 <style>
 :root{
   --void:#07050D;
@@ -44,6 +44,8 @@ html,body{
   display:flex;flex-direction:column;
   height:100dvh;
 }
+/* As a home screen app, iPhone reports the screen about 60px too short. 100vh is the real height. */
+@media(display-mode:standalone){#app-root{bottom:auto;height:100vh}}
 
 /* IFRAME STAGE */
 #stage{
@@ -82,31 +84,16 @@ html,body{
 .boot-seal span{font-family:'Marcellus',serif;font-size:28px;color:var(--brass2);}
 .boot-label{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.4em;text-transform:uppercase;color:var(--text3);}
 
-/* BOTTOM TAB BAR */
-#tabbar{
-  flex-shrink:0;
-  display:flex;
-  background:linear-gradient(180deg,rgba(20,13,36,.94),rgba(7,5,13,.98));
-  border-top:1px solid var(--panel-line);
-  padding:8px 4px calc(8px + env(safe-area-inset-bottom));
-  backdrop-filter:blur(20px);
-  -webkit-backdrop-filter:blur(20px);
-}
-.tab-item{
-  flex:1;
-  display:flex;flex-direction:column;align-items:center;gap:3px;
-  padding:6px 2px;
-  background:none;border:none;
-  color:var(--text3);
-  cursor:pointer;
-  transition:color .2s;
-  -webkit-user-select:none;user-select:none;
-}
-.tab-item .ti-icon{font-size:20px;line-height:1;transition:transform .2s,filter .2s;}
-.tab-item .ti-label{font-family:'IBM Plex Mono',monospace;font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;}
-.tab-item.active{color:var(--violet-hot);}
-.tab-item.active .ti-icon{transform:translateY(-2px);filter:drop-shadow(0 0 8px rgba(157,123,255,.6));}
-.tab-item:active{transform:scale(.94);}
+/* BOTTOM TAB BAR: glass, floating over the Vault */
+#tabbar{position:relative;z-index:5;flex-shrink:0;padding:8px 14px calc(4px + max(10px,env(safe-area-inset-bottom) - 8px));display:flex;pointer-events:none;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+#tabbar.away{transform:translateY(110%)}
+#tabbar>div{pointer-events:auto;flex:1;max-width:430px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:6px;border-radius:34px;background:rgba(40,46,66,.5);-webkit-backdrop-filter:blur(30px) saturate(1.9);backdrop-filter:blur(30px) saturate(1.9);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.35),0 18px 44px rgba(0,0,0,.55)}
+.tab-item{display:grid;justify-items:center;align-content:center;gap:3px;min-height:54px;border:0;border-radius:28px;background:none;color:rgba(255,255,255,.72);font:600 12.5px/1.2 'Manrope',system-ui,sans-serif;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.tab-item svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tab-item.active{color:#fff;background:rgba(255,255,255,.17);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.tab-item:active{transform:scale(.94)}
+/* the Vault runs on underneath the bar; it keeps its own content clear */
+#stage #frame-vault{height:calc(100% + var(--bar,0px))}
 
 @media (prefers-color-scheme: light){
   html,body{background:var(--void);}
@@ -128,20 +115,12 @@ html,body{
     <iframe id="frame-health" data-src="https://newyorksewerrat.github.io/Health/"  title="Gym & Diet"></iframe>
   </div>
 
-  <div id="tabbar">
-    <button class="tab-item active" data-tab="hub" onclick="switchApp('hub')">
-      <span class="ti-icon">🏠</span><span class="ti-label">Hub</span>
-    </button>
-    <button class="tab-item" data-tab="food" onclick="switchApp('food')">
-      <span class="ti-icon">🍽️</span><span class="ti-label">Food</span>
-    </button>
-    <button class="tab-item" data-tab="vault" onclick="switchApp('vault')">
-      <span class="ti-icon">🎬</span><span class="ti-label">Vault</span>
-    </button>
-    <button class="tab-item" data-tab="health" onclick="switchApp('health')">
-      <span class="ti-icon">🏋️</span><span class="ti-label">Health</span>
-    </button>
-  </div>
+  <div id="tabbar"><div>
+    <button class="tab-item active" data-tab="hub" onclick="switchApp('hub')"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5.5v-6h-5v6H4z"/></svg>Hub</button>
+    <button class="tab-item" data-tab="food" onclick="switchApp('food')"><svg viewBox="0 0 24 24"><path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21v-7M17 14c-2.500 0-3-2-3-5s1.500-6 3-6z"/></svg>Food</button>
+    <button class="tab-item" data-tab="vault" onclick="switchApp('vault')"><svg viewBox="0 0 24 24"><rect x="3.500" y="9" width="17" height="11.500" rx="2"/><path d="M3.500 9l15.500-4.500.8 2.800L9 9.500M9 7.400l1.500 1.800M14 6l1.500 1.800"/></svg>Vault</button>
+    <button class="tab-item" data-tab="health" onclick="switchApp('health')"><svg viewBox="0 0 24 24"><path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/></svg>Health</button>
+  </div></div>
 </div>
 
 <script>
@@ -149,7 +128,15 @@ html,body{
 // so we're not opening 5 Supabase connections at once on launch.
 var loaded = { hub: true, food: false, vault: false, health: false };
 
+// The Vault asks how tall the bar is so it can leave room, and has it step aside while a sheet is open.
+var bar = document.getElementById('tabbar');
+window.glassBar = function(){ return bar.offsetHeight; };
+window.glassSheet = function(open){ bar.classList.toggle('away', !!open); };
+function fitBar(){ document.documentElement.style.setProperty('--bar', bar.offsetHeight + 'px'); }
+fitBar(); window.addEventListener('resize', fitBar);
+
 function switchApp(name){
+  window.glassSheet(false);
   // update tab styling
   document.querySelectorAll('.tab-item').forEach(function(b){
     b.classList.toggle('active', b.getAttribute('data-tab') === name);
