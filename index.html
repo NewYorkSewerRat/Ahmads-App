@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="AP Hub"/>
 <link rel="apple-touch-icon" href="icon-192.png"/>
 
-<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Rajdhani:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Rajdhani:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@600;800&display=swap" rel="stylesheet"/>
 <style>
 :root{
   --void:#07050D;
@@ -73,16 +73,16 @@ html,body{
 /* LOADING SPLASH (first paint, before iframes settle) */
 #boot-splash{
   position:fixed;inset:0;z-index:999;
-  background:radial-gradient(ellipse 140% 90% at 50% 0%,var(--void2) 0%,var(--void) 60%,#030208 100%);
+  background:linear-gradient(172deg,#0C1220 52%,#18456F 74%,#3190C8 100%);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
   transition:opacity .4s ease;
 }
 #boot-splash.hide{opacity:0;pointer-events:none;}
-.boot-seal{width:78px;height:78px;border-radius:50%;border:1px solid var(--brass);
+.boot-seal{width:78px;height:78px;border-radius:50%;border:2px solid #7BC8E7;
   display:flex;align-items:center;justify-content:center;
-  box-shadow:0 0 30px rgba(201,161,90,.18);}
-.boot-seal span{font-family:'Marcellus',serif;font-size:28px;color:var(--brass2);}
-.boot-label{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.4em;text-transform:uppercase;color:var(--text3);}
+  box-shadow:0 0 40px rgba(123,200,231,.35);}
+.boot-seal span{font:800 25px 'Manrope',system-ui,sans-serif;color:#fff;}
+.boot-label{font:600 15px 'Manrope',system-ui,sans-serif;color:#cfe6f3;}
 
 /* BOTTOM TAB BAR: glass, floating over the Vault */
 #tabbar{position:relative;z-index:5;flex-shrink:0;padding:8px 14px calc(4px + max(10px,env(safe-area-inset-bottom) - 8px));display:flex;pointer-events:none;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
@@ -92,8 +92,8 @@ html,body{
 .tab-item svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .tab-item.active{color:#fff;background:rgba(255,255,255,.17);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 .tab-item:active{transform:scale(.94)}
-/* the Vault runs on underneath the bar; it keeps its own content clear */
-#stage #frame-vault{height:calc(100% + var(--bar,0px))}
+/* the Vault and the Hub run on underneath the bar; they keep their own content clear */
+#stage #frame-vault,#stage #frame-hub{height:calc(100% + var(--bar,0px))}
 
 @media (prefers-color-scheme: light){
   html,body{background:var(--void);}
@@ -113,6 +113,7 @@ html,body{
     <iframe id="frame-food"   data-src="https://newyorksewerrat.github.io/Food-List/"    title="Food & Places"></iframe>
     <iframe id="frame-vault"  data-src="https://newyorksewerrat.github.io/Entertainment/" title="The Vault"></iframe>
     <iframe id="frame-health" data-src="https://newyorksewerrat.github.io/Health/"  title="Gym & Diet"></iframe>
+    <iframe id="frame-travel" data-src="https://newyorksewerrat.github.io/Travel-List/"  title="Travel Vault"></iframe>
   </div>
 
   <div id="tabbar"><div>
@@ -126,10 +127,11 @@ html,body{
 <script>
 // Lazy-load each iframe only the first time its tab is opened,
 // so we're not opening 5 Supabase connections at once on launch.
-var loaded = { hub: true, food: false, vault: false, health: false };
+var loaded = { hub: true, food: false, vault: false, health: false, travel: false };
 
 // The Vault asks how tall the bar is so it can leave room, and has it step aside while a sheet is open.
 var bar = document.getElementById('tabbar');
+window.hubUnderBar = true;
 window.glassBar = function(){ return bar.offsetHeight; };
 window.glassSheet = function(open){ bar.classList.toggle('away', !!open); };
 function fitBar(){ document.documentElement.style.setProperty('--bar', bar.offsetHeight + 'px'); }
