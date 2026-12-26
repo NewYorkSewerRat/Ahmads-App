@@ -96,7 +96,7 @@ html,body{
 .tab-item.active{color:#fff;background:rgba(255,255,255,.17);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 .tab-item:active{transform:scale(.94)}
 /* these run on underneath the bar; they keep their own content clear */
-#stage #frame-vault,#stage #frame-hub,#stage #frame-food{height:calc(100% + var(--bar,0px))}
+#stage #frame-vault,#stage #frame-hub,#stage #frame-food,#stage #frame-travel{height:calc(100% + var(--bar,0px))}
 
 @media (prefers-color-scheme: light){
   html,body{background:var(--void);}
@@ -136,6 +136,7 @@ var loaded = { hub: true, food: false, vault: false, health: false, travel: fals
 var bar = document.getElementById('tabbar');
 window.hubUnderBar = true;
 window.foodUnderBar = true;
+window.travelUnderBar = true;
 window.glassBar = function(){ return bar.offsetHeight; };
 window.glassSheet = function(open){ bar.classList.toggle('away', !!open); };
 function fitBar(){ document.documentElement.style.setProperty('--bar', bar.offsetHeight + 'px'); }
